@@ -1,10 +1,10 @@
-// Paste your Firebase web config here (Firebase console → Project settings → Your apps → Config).
-// While this is empty, Dewdrop still works, but saves only on each person's own device.
+// Dewdrop's Firebase connection (from Firebase console → Project settings → Your apps).
+// This is safe to be public: your security rules are what protect the data.
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAapr7FyyJIA86ktON7EDH1ZmD3UrD5OV8",
+  authDomain: "dewdrop-2d812.firebaseapp.com",
+  projectId: "dewdrop-2d812",
+  storageBucket: "dewdrop-2d812.firebasestorage.app",
+  messagingSenderId: "771079351417",
+  appId: "1:771079351417:web:57341dfbe901892b39f8a8"
 };
