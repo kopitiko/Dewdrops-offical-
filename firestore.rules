@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Each person's private account data: only they can read or change it
+    match /data/users/{uid}/{doc=**} { allow read, write: if isMe(uid); }
+
+    // Public profile (username, character) and the posts they share on For you
+    match /profiles/{uid} { allow read: if signedIn(); allow write: if isMe(uid); }
+    match /feed/{uid}     { allow read: if signedIn(); allow write: if isMe(uid); }
+
+    // Who each person follows (everyone signed in can see it, only you can change yours)
+    match /follows/{uid}  { allow read: if signedIn(); allow write: if isMe(uid); }
+
+    // Direct messages: only the two people in the chat can read; you can only send as yourself
+    match /chats/{cid}/msgs/{mid} {
+      allow read: if signedIn() && request.auth.uid in cid.split('_');
+      allow create: if signedIn() && request.auth.uid in cid.split('_')
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.txt is string
+                    && request.resource.data.txt.size() <= 1000;
+    }
+    // "You have a message from..." notes so people know to open a chat
+    match /inbox/{uid}/from/{sender} {
+      allow read: if isMe(uid);
+      allow write: if isMe(sender);
+    }
+
+    // Username log-in: the email is stored encrypted with the person's password
+    match /logins/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Reports go to you (read them in the Firebase console)
+    match /reports/{uid} { allow write: if isMe(uid); allow read: if false; }
+
+    // Removed posts / banned users: you edit this in the Firebase console
+    match /mod/{doc} { allow read: if signedIn(); allow write: if false; }
+  }
+}
